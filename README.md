@@ -1,42 +1,76 @@
-# AI Sales Voice Agent — n8n + ElevenLabs
+# AI Sales Voice Agent
 
-An AI-powered voice agent that qualifies inbound/outbound leads, handles conversations, and books appointments autonomously. ElevenLabs Conversational AI handles the voice; an n8n workflow is the automation brain that looks up data mid-call, qualifies the lead afterward, and triggers follow-ups.
+A safe-by-default n8n reference workflow for voice qualification: receive mid-call and post-call webhooks, validate model output, identify opt-outs, and prepare calendar, follow-up, CRM, and outbound-call actions for human approval.
 
-## Architecture
+![Offline dry-run report](docs/dry-run-report.png)
 
+## Business problem
+
+Voice automation crosses several risky boundaries at once: phone calls, personal data, model-generated qualification, email, CRM state, and scheduling. A credible portfolio system must show what happens when payloads are malformed, providers fail, a prospect opts out, or approval is missing—not just the happy path.
+
+## Architecture and data flow
+
+```text
+ElevenLabs webhook
+       |
+       v
+schema + transcript validation
+       |
+       +--> mid-call calendar request --> configured read adapter or no-slot response
+       |
+       +--> post-call transcript --> OpenAI qualification --> strict validation
+                                      |
+                                 invalid output
+                                      |
+                                   REVIEW
+                                      |
+                                      v
+             follow-up / CRM / call intents held for exact approval
 ```
-Lead enters system → n8n triggers call → ElevenLabs voice agent talks to lead
-   → ElevenLabs calls n8n webhook mid-conversation (lookup info, check calendar)
-   → Call ends → ElevenLabs sends post-call webhook to n8n
-   → n8n qualifies the lead, sends a follow-up email, updates the CRM
+
+The importable workflow contains no active send or dial node. Scheduled lead reads create held call requests; “hot” qualification creates a held email draft; CRM and internal notification writes are also represented as approval packets. Calendar availability fails closed until a real read-only adapter is configured.
+
+## Setup
+
+1. Import `sales-voice-agent.json` into n8n. It imports inactive.
+2. Configure authenticated ElevenLabs webhook delivery and an OpenAI credential in n8n.
+3. Replace the fail-closed calendar code node with a real read-only calendar adapter.
+4. Keep action execution in separate workflows that require exact recipient/action approval and verify destination receipts.
+5. Configure webhook authentication and signature verification before exposing either endpoint publicly.
+
+The repository does not include credentials, live contacts, or an activated calling workflow.
+
+## Offline dry run and tests
+
+Python 3.10+ is sufficient; there are no third-party test dependencies.
+
+```bash
+python scripts/validate_workflow.py
+python scripts/dry_run.py fixtures/postcall-hot.json fixtures/assessment-hot.json
+python -m unittest discover -s tests -v
 ```
 
-- **ElevenLabs Conversational AI** — speech-to-text, LLM reasoning, text-to-speech.
-- **n8n** — receives webhooks, routes by action, qualifies leads (GPT-4o), logs results, triggers email / CRM / calendar actions.
-- **Twilio** (optional) — connects the agent to real phone numbers.
+The dry run uses mock adapters and prints proposed actions. It cannot call, email, book, or update a CRM.
 
-## What's in here
+## Failure handling and guardrails
 
-| Path | What it is |
-|---|---|
-| `sales-voice-agent.json` | Importable n8n workflow: mid-call webhook, post-call webhook, action router, calendar lookup, transcript qualification, follow-up. |
-| `architecture.md` | Full build guide — n8n setup (cloud + Docker), ElevenLabs config, webhook wiring, Twilio. |
-| `.env.example` | The credentials the workflow expects. No real keys are committed. |
+- Invalid webhook payloads are rejected before qualification.
+- Invalid or incomplete model JSON becomes `review`, never a guessed warm lead.
+- Opt-out language suppresses follow-up proposals and creates a do-not-contact intent.
+- Missing AI disclosure or follow-up consent blocks prospect email drafts.
+- Missing calendar integration returns no slots instead of fabricated times.
+- Every external write remains `held_for_approval`; no retry is attempted without new evidence.
+- Live deployments must add jurisdiction-specific consent, calling-hour, recording, retention, and suppression controls with counsel.
 
-## Quick start
+## Verified case study
 
-1. Spin up n8n (n8n Cloud free trial, or self-host via Docker — see `architecture.md`).
-2. Import `sales-voice-agent.json`.
-3. Add credentials in n8n for the placeholders (ElevenLabs `xi-api-key`, OpenAI, Google Calendar/Cal.com). See `.env.example` for the full list.
-4. Point your ElevenLabs agent's webhook tools at the two n8n webhook URLs (`/webhook/elevenlabs-tool` and `/webhook/elevenlabs-postcall`).
+The included fictional hot-lead fixture produces three held action intents and zero executed actions. The opt-out fixture produces a suppression intent and no follow-up. The automated suite verifies the workflow graph, write-node exclusions, payload validation, model-output failure, disclosure/consent gates, and opt-out behavior. No calls were placed and no meeting, response, or revenue outcome is claimed.
 
-## Notes
+## Files
 
-- No secrets are stored in the workflow JSON — all auth is via n8n credential references and placeholder nodes you connect yourself.
-- The calendar node is a placeholder; wire it to Google Calendar, Cal.com, or Calendly.
-
-## What I'd build next
-
-- Real CRM write-back (HubSpot/Pipedrive) instead of a logging stub.
-- Lead-scoring branch that routes hot leads to a live rep transfer.
-- Post-call summary pushed to Slack.
+- `sales-voice-agent.json` — importable, inactive n8n workflow.
+- `voice_agent/guardrails.py` — deterministic webhook and action-intent logic.
+- `scripts/validate_workflow.py` — graph, placeholder, and write-surface validation.
+- `scripts/dry_run.py` — fixture runner using mock external adapters.
+- `fixtures/` and `tests/` — sanitized evidence and regression coverage.
+- `architecture.md` — deployment boundaries and adapter contracts.

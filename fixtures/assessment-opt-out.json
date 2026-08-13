@@ -1,0 +1,13 @@
+{
+  "qualification_status": "cold",
+  "pain_points": [],
+  "budget_range": null,
+  "timeline": null,
+  "next_steps": "Do not contact",
+  "prospect_email": null,
+  "prospect_name": null,
+  "summary": "The fictional prospect opted out.",
+  "opt_out": true,
+  "disclosure_confirmed": true,
+  "evidence": ["stop calling", "take me off your list"]
+}

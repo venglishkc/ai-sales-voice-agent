@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">AI Sales Voice Agent offline dry run</title><desc id="desc">A hot fixture produced held actions and no external execution.</desc>
+  <rect width="1200" height="630" fill="#08111f"/><rect x="65" y="55" width="1070" height="520" rx="24" fill="#111d31" stroke="#263b5d" stroke-width="2"/>
+  <text x="115" y="125" fill="#6ee7b7" font-family="Segoe UI,Arial" font-size="20" font-weight="700">OFFLINE DRY RUN · PASS</text><text x="115" y="176" fill="#f8fafc" font-family="Segoe UI,Arial" font-size="40" font-weight="700">Hot-lead fixture processed safely</text>
+  <g font-family="Segoe UI,Arial"><rect x="115" y="230" width="970" height="70" rx="12" fill="#182842"/><text x="150" y="274" fill="#f8fafc" font-size="23">Qualification</text><text x="1000" y="274" text-anchor="end" fill="#6ee7b7" font-size="23" font-weight="700">VALIDATED · HOT</text>
+  <rect x="115" y="318" width="970" height="70" rx="12" fill="#182842"/><text x="150" y="362" fill="#f8fafc" font-size="23">Proposed actions</text><text x="1000" y="362" text-anchor="end" fill="#fbbf24" font-size="23" font-weight="700">3 HELD FOR APPROVAL</text>
+  <rect x="115" y="406" width="970" height="70" rx="12" fill="#182842"/><text x="150" y="450" fill="#f8fafc" font-size="23">Calls / emails / CRM writes executed</text><text x="1000" y="450" text-anchor="end" fill="#6ee7b7" font-size="30" font-weight="800">0</text>
+  <text x="115" y="530" fill="#8fa3c2" font-size="18">Fictional transcript and mock adapters. No live contact or provider account used.</text></g>
+</svg>

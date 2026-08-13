@@ -1,0 +1,11 @@
+{
+  "event_id": "evt_fixture_hot_001",
+  "conversation_id": "conv_fixture_hot_001",
+  "agent_id": "agent_fixture_001",
+  "duration_seconds": 248,
+  "transcript": "AI agent: I am an AI assistant calling for Beacon Services. Prospect: Thanks for the disclosure. We need a new contact-center platform this quarter and have budget approved. Please email jordan@example.com with times for a technical review.",
+  "metadata": {
+    "ai_disclosure": true,
+    "consent_to_follow_up": true
+  }
+}

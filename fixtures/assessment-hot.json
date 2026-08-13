@@ -1,0 +1,13 @@
+{
+  "qualification_status": "hot",
+  "pain_points": ["contact-center platform replacement"],
+  "budget_range": "approved, amount not stated",
+  "timeline": "this quarter",
+  "next_steps": "Technical review",
+  "prospect_email": "jordan@example.com",
+  "prospect_name": "Jordan",
+  "summary": "The fictional prospect described an approved project and requested a technical review by email.",
+  "opt_out": false,
+  "disclosure_confirmed": true,
+  "evidence": ["budget approved", "this quarter", "please email"]
+}

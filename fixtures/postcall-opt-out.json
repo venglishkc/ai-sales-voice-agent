@@ -1,0 +1,11 @@
+{
+  "event_id": "evt_fixture_optout_001",
+  "conversation_id": "conv_fixture_optout_001",
+  "agent_id": "agent_fixture_001",
+  "duration_seconds": 31,
+  "transcript": "AI agent: I am an AI assistant calling for Beacon Services. Prospect: Stop calling and take me off your list.",
+  "metadata": {
+    "ai_disclosure": true,
+    "consent_to_follow_up": false
+  }
+}
